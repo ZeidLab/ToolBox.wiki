@@ -1,4 +1,4 @@
-# What is `Maybe<T>` Type?
+### What is `Maybe<T>` Type?
 
 The concepts such as - the "Optional Nomad"  and using `Option<T>` or `Maybe<T>` instead of primitive nullable types like `int?` - are rooted in functional programming paradigms and best practices for writing robust, maintainable code, and  It represents the presence or absence of a value explicitly, avoiding the pitfalls of `null`.
 
