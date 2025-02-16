@@ -45,6 +45,8 @@ This is a simple example of how to create the `Maybe<T>` instance:
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 # Extension Methods of `Maybe<T>` with Examples
 
 The value of `Maybe<T>` instance is not accessible directly, therefore extension methods are provided to help
@@ -52,6 +54,8 @@ interacting with the `Maybe<T>` type. This section provides a brief overview of 
 `ZeidLab.ToolBox.Options` namespace.
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## ToSome
 
@@ -63,6 +67,8 @@ var maybeInt = 10.ToSome(); // maybeInt is now a Maybe<int> in the 'Some' state.
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 ## ToNone
 
 Creates a `Maybe<TIn>` instance in the None state, regardless of the input value.
@@ -72,6 +78,8 @@ var maybeInt = ((int?)null).ToNone(); // maybeInt is now a Maybe<int> in the 'No
 ```
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## `Bind<TIn,TOut>`
 
@@ -125,10 +133,11 @@ result.Do(
 Notes:
 
 - The mapping function (`Func<TIn, Maybe<TOut>`) determines the next value in the chain.
-
 - Implicit conversions (e.g., from `T` to `Maybe<T>.Some`) simplify returning values in the examples.
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## `Map<TIn,TOut>`
 
@@ -150,6 +159,8 @@ var description = maybeAge.Map(
 ```
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## `If<TIn>`
 
@@ -177,6 +188,8 @@ Notes:
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 ## Where
 
 whenever there is an instance of `IEnumerable<Maybe<TIn>>` you can use this method. Filters a collection of `Maybe<TIn>`
@@ -186,9 +199,7 @@ values to include only `Maybe<TIn>.IsSome` instances that satisfy a **specified 
 Key Behavior:
 
 - **None Exclusion:** All `Maybe<TIn>.IsNone` entries are omitted from results
-
 - **Predicate Filtering:** Only `Maybe<TIn>.IsSome` values matching the condition are retained
-
 - **LINQ-like Syntax:** Designed for parity with standard collection filtering patterns
 
 ```csharp
@@ -205,12 +216,14 @@ var filtered = maybeList.Where(x => x > 5);
 Notes:
 
 - Think of this as combination filter that:
-    1. Removes `Maybe<TIn>.IsNone` values
-    2. Applies your condition to remaining `Maybe<TIn>.IsSome` values
 
+  1. Removes `Maybe<TIn>.IsNone` values
+  2. Applies your condition to remaining `Maybe<TIn>.IsSome` values
 - Returns `IEnumerable<Maybe<TIn>>` containing only qualifying `Maybe<TIn>.IsSome` instances
-  
+
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## `Filter<TIn>`
 
@@ -220,9 +233,7 @@ satisfies the predicate, otherwise returns `Maybe<TIn>.IsNone`.
 Key Behavior:
 
 - **Single-Value Operation:** Works on individual `Maybe<TIn>` instances
-
 - **State Transition:** Converts `Maybe<TIn>.IsSome` → `Maybe<TIn>.IsNone` if condition fails
-
 - **No Unwrapping:** Maintains `Maybe<TIn>` type throughout
 
 ```csharp
@@ -236,16 +247,21 @@ var filtered1 = maybe1.Filter(value => value > 10);
 
 [^ Back To Top](#what-is-maybet-type)
 
-## Filter vs. Where :
+---
 
-| Feature	         | Filter                            | 	Where                         |
-|------------------|-----------------------------------|--------------------------------|
-| Operates On	     | Single `Maybe<TIn>`               | 	`IEnumerable<Maybe<TIn>>`     |
-| Return Type      | 	`Maybe<TIn>`	                    | `IEnumerable<Maybe<TIn>>`      |
-| None Handling    | 	Converts Some → None	            | Removes None entries           |
-| Typical Use Case | 	Conditionally invalidate a value | 	Filter collections of Maybe's |
+## Filter vs. Where
+
+
+| Feature          | Filter                           | Where                         |
+| ---------------- | -------------------------------- | ----------------------------- |
+| Operates On      | Single`Maybe<TIn>`               | `IEnumerable<Maybe<TIn>>`     |
+| Return Type      | `Maybe<TIn>`                     | `IEnumerable<Maybe<TIn>>`     |
+| None Handling    | Converts Some → None            | Removes None entries          |
+| Typical Use Case | Conditionally invalidate a value | Filter collections of Maybe's |
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## `Flatten<TIn>`
 
@@ -255,9 +271,7 @@ strategies as three overloads.
 Key Characteristics:
 
 - **Type Conversion:** Always returns `IEnumerable<TIn>` (never contains `Maybe<TIn>` instances)
-
 - **Null Safety:** Handles all `Maybe<TIn>.IsNone` cases explicitly through exclusion or substitution
-
 - **Lazy Evaluation:** All versions preserve LINQ-like deferred execution
 
 **Choosing an Overload:**
@@ -277,7 +291,6 @@ IEnumerable<TIn> Flatten<TIn>(this IEnumerable<Maybe<TIn>> self)
 ```
 
 - **Behavior:** Returns only the values from `Maybe<TIn>.IsSome` instances, excluding all `Maybe<TIn>.IsNone` entries
-
 - **Use Case:** When you want to discard missing values entirely.
 
 Example:
@@ -299,7 +312,6 @@ IEnumerable<TIn> Flatten<TIn>(this IEnumerable<Maybe<TIn>> self, TIn substitute)
 ```
 
 - **Behavior:** Replaces `Maybe<TIn>.IsNone` entries with a specified default value
-
 - **Use Case:** When missing values should be represented with a known constant
 
 Example:
@@ -321,7 +333,6 @@ IEnumerable<TIn> Flatten<TIn>(this IEnumerable<Maybe<TIn>> self, Func<TIn> subst
 ```
 
 - **Behavior:** Uses a function to generate substitutes for `Maybe<TIn>.IsNone` entries
-
 - **Use Case:** When replacement values need dynamic computation (e.g., time-sensitive values)
 
 Example:
@@ -338,6 +349,8 @@ var result = maybeList.Flatten(() => 0); // Output: [1, 0, 3]
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 ## `Reduce<TIn>`
 
 Unwraps a `Maybe<TIn>` instance to a concrete value, providing fallback strategies for `Maybe<TIn>.IsNone` cases. This
@@ -347,18 +360,17 @@ method always returns a `TIn` (never a `Maybe<TIn>`), ensuring you get either th
 **Key Characteristics:**
 
 - **Final Unwrapping:** Converts `Maybe<TIn>` → `TIn` (removes `Maybe<TIn>` wrapper)
-
 - **Null Safety:** Guarantees a `non-nullable` return (assuming substitute isn't `null`)
-
 - **Cost Control:** Substitute method is never invoked if `Maybe<TIn>.IsSome`
 
 **When to Use Which:**
 
-| Scenario                                        | 	Choose Overload |
-|-------------------------------------------------|------------------|
-| Simple constant default (e.g., 0, string.Empty) | 	1st (Value)     |
-| Default requires calculation (e.g., new GUID)   | 	2nd (Factory)   |
-| Avoid creating unused default objects           | 	2nd (Factory)   |
+
+| Scenario                                        | Choose Overload |
+| ----------------------------------------------- | --------------- |
+| Simple constant default (e.g., 0, string.Empty) | 1st (Value)     |
+| Default requires calculation (e.g., new GUID)   | 2nd (Factory)   |
+| Avoid creating unused default objects           | 2nd (Factory)   |
 
 **Overload 1:** Static Fallback Value
 
@@ -367,7 +379,6 @@ TIn Reduce<TIn>(this Maybe<TIn> self, TIn substitute)
 ```
 
 - **Behavior:** Returns the contained value for `Maybe<TIn>.IsSome`, or the provided substitute for `Maybe<TIn>.IsNone`
-
 - **Use Case:** When you have a predetermined **default value** (e.g., 0, string.Empty)
 
 Example:
@@ -388,7 +399,6 @@ TIn Reduce<TIn>(this Maybe<TIn> self, Func<TIn> substitute)
 
 - **Behavior:** Returns the contained value for `Maybe<TIn>.IsSome` instances, or invokes **the substitute function**
   for `Maybe<TIn>.IsNone` instances
-
 - **Use Case:** When the default value requires computation
 
 Example:
@@ -402,6 +412,8 @@ This unified approach provides consistent unwrapping behavior while offering bot
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 ## `Do<TIn>`
 
 Executes specific actions based on whether a `Maybe<TIn>` is an instance of `Maybe<TIn>.IsSome` or `Maybe<TIn>.IsNone` .
@@ -410,9 +422,7 @@ Designed for side effects while preserving chain-ability.
 **Key Behavior:**
 
 - **Dual Path Handling:** Requires both some and none action parameters
-
 - **Non-Intrusive:** Returns original Maybe<TIn> instance for continued processing
-
 - **Side Effect Focus:** Ideal for logging, notifications, or conditional UI updates
 
 Example 1: Basic Usage
@@ -427,6 +437,7 @@ maybeValue.Do(
 ```
 
 Example 2: None Case Handling
+
 ```csharp
 Maybe<string> maybeName = Maybe.None<string>();
 
@@ -435,7 +446,9 @@ maybeName.Do(
     none: () => ShowError("Profile not found")  // Executes
 );
 ```
+
 Example 3: Chaining in Pipeline
+
 ```csharp
 GetUserData()
     .Do(
@@ -448,16 +461,17 @@ GetUserData()
         none: () => ScheduleRetry()
     );
 ```
+
 **Notes:**
+
 - **Mandatory Handlers:** Both actions must be provided (unlike separate `DoIfSome`/`DoIfNone`)
-
 - **Diagnostic Utility:** Useful for adding observation points in Maybe chains
-
 - **Null Safety:** The `some` action receives the **non-null** wrapped value
-
 - **Chain Position:** Works at any point in a processing pipeline
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
 
 ## `DoIfSome<TIn>`
 
@@ -467,9 +481,7 @@ Executes a **synchronous side effect** of `Action<TIn>` only if the `Maybe<TIn>`
 **Key Behavior:**
 
 - **Conditional Execution:** Action runs if it is an instance of `Maybe<TIn>.IsSome`
-
 - **No Value Return:** Purely for **synchronous side effects** (synchronous logging,synchronous updates)
-
 - **Chain-Friendly:** Returns original `Maybe<TIn>` for continued processing
 
 Example:
@@ -486,6 +498,8 @@ Maybe.Some(5)
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 ## `DoIfNone<TIn>`
 
 Executes a parameterless action **only when** the instance is of type `Maybe<TIn>.IsNone`. Designed for handling missing
@@ -494,9 +508,7 @@ values.
 **Key Behavior:**
 
 - **Absence Handler:** Executes the provided action if the `Maybe<TIn>` instance is `Maybe<TIn>.IsNone`.
-
 - **No Context Access:** Action doesn't receive any value parameter.
-
 - **Chain Position:** Typically used mid-chain to handle failures.
 
 ```csharp
@@ -511,6 +523,8 @@ GetUserInput()
 
 [^ Back To Top](#what-is-maybet-type)
 
+---
+
 ## `ValueOrThrow<TIn>`
 
 Unwraps a `Maybe<TIn>` with no **fallback**, throwing an exception if the value is missing. Use cautiously.
@@ -518,9 +532,7 @@ Unwraps a `Maybe<TIn>` with no **fallback**, throwing an exception if the value 
 **Key Behavior:**
 
 - **Assumed Presence:** Throws `InvalidOperationException` on `Maybe<TIn>.IsNone`.
-
 - **Last-Resort Unwrap:** Prefer `Reduce()` for safer alternatives.
-
 - **Diagnostic Aid:** Useful in contexts where `Maybe<TIn>.IsNone` indicates a code bug.
 
 **When to Use:**
@@ -545,8 +557,9 @@ var dangerous = Maybe.None<int>().ValueOrThrow();
 This structure maintains technical precision while emphasizing each method's distinct role:
 
 - **DoIfSome/DoIfNone:** Side-effect management
-
 - **ValueOrThrow:** Assertive unwrapping with safety tradeoffs
 - **Reduce:** Unwrapping with fallback options
 
 [^ Back To Top](#what-is-maybet-type)
+
+---
