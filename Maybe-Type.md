@@ -45,7 +45,6 @@ This is a simple example of how to create the `Maybe<T>` instance:
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 # Extension Methods of `Maybe<T>` with Examples
 
@@ -55,7 +54,6 @@ interacting with the `Maybe<T>` type. This section provides a brief overview of 
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## ToSome
 
@@ -67,7 +65,6 @@ var maybeInt = 10.ToSome(); // maybeInt is now a Maybe<int> in the 'Some' state.
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## ToNone
 
@@ -79,7 +76,6 @@ var maybeInt = ((int?)null).ToNone(); // maybeInt is now a Maybe<int> in the 'No
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `Bind<TIn,TOut>`
 
@@ -137,7 +133,6 @@ Notes:
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `Map<TIn,TOut>`
 
@@ -160,7 +155,6 @@ var description = maybeAge.Map(
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `If<TIn>`
 
@@ -188,7 +182,6 @@ Notes:
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## Where
 
@@ -223,7 +216,6 @@ Notes:
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `Filter<TIn>`
 
@@ -247,7 +239,6 @@ var filtered1 = maybe1.Filter(value => value > 10);
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## Filter vs. Where
 
@@ -261,7 +252,6 @@ var filtered1 = maybe1.Filter(value => value > 10);
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `Flatten<TIn>`
 
@@ -349,7 +339,6 @@ var result = maybeList.Flatten(() => 0); // Output: [1, 0, 3]
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `Reduce<TIn>`
 
@@ -412,7 +401,6 @@ This unified approach provides consistent unwrapping behavior while offering bot
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `Do<TIn>`
 
@@ -471,7 +459,6 @@ GetUserData()
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `DoIfSome<TIn>`
 
@@ -498,7 +485,6 @@ Maybe.Some(5)
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `DoIfNone<TIn>`
 
@@ -523,7 +509,6 @@ GetUserInput()
 
 [^ Back To Top](#what-is-maybet-type)
 
----
 
 ## `ValueOrThrow<TIn>`
 
@@ -562,4 +547,3 @@ This structure maintains technical precision while emphasizing each method's dis
 
 [^ Back To Top](#what-is-maybet-type)
 
----
