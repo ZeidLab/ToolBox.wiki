@@ -151,7 +151,7 @@ Notes:
  
 [^ Back To Top](#what-is-maybet-type)
 
-### Where
+## Where
 
 whenever there is an instance of `IEnumerable<Maybe<TIn>>` you can use this method. Filters a collection of `Maybe<TIn>` values to include only `Maybe<TIn>.IsSome` instances that satisfy a **specified condition**. Automatically excludes `Maybe<TIn>.IsNone` values and applies the **predicate** to the unwrapped `Maybe<TIn>.IsSome` values.
 
@@ -180,7 +180,7 @@ Notes:
 
 - Returns `IEnumerable<Maybe<TIn>>` containing only qualifying `Maybe<TIn>.IsSome` instances
 
-### `Filter<TIn>`
+## `Filter<TIn>`
 
 Applies a condition to a **single** `Maybe<TIn>` instance. Returns the original `Maybe<TIn>.IsSome` instance if it satisfies the predicate, otherwise returns `Maybe<TIn>.IsNone`.
 
@@ -200,7 +200,7 @@ var filtered1 = maybe1.Filter(value => value > 10);
 var filtered1 = maybe1.Filter(value => value > 10); 
 ```
 
-### Filter vs. Where :
+## Filter vs. Where :
 | Feature	         | Filter                            | 	Where                         |
 |------------------|-----------------------------------|--------------------------------|
 | Operates On	     | Single `Maybe<TIn>`               | 	`IEnumerable<Maybe<TIn>>`     |
