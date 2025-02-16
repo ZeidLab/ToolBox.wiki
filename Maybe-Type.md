@@ -120,7 +120,7 @@ Maybe<string> result = maybeNumber
 	.Bind(convertToString);
 
 // Output result
-result.Do(
+result.Tap(
 	some: val => Console.WriteLine($"Result: {val}"),
 	none: () => Console.WriteLine("No result")
 	);
@@ -402,7 +402,7 @@ This unified approach provides consistent unwrapping behavior while offering bot
 [^ Back To Top](#what-is-maybet-type)
 
 
-## `Do<TIn>`
+## `Tap<TIn>`
 
 Executes specific actions based on whether a `Maybe<TIn>` is an instance of `Maybe<TIn>.IsSome` or `Maybe<TIn>.IsNone` .
 Designed for side effects while preserving chain-ability.
@@ -418,7 +418,7 @@ Example 1: Basic Usage
 ```csharp
 Maybe<int> maybeValue = Maybe.Some(42);
 
-maybeValue.Do(
+maybeValue.Tap(
     some: value => Console.WriteLine($"Value received: {value}"),  // Executes
     none: () => Console.WriteLine("No value available")           // Skips
 ); // Output: "Value received: 42"
@@ -429,7 +429,7 @@ Example 2: None Case Handling
 ```csharp
 Maybe<string> maybeName = Maybe.None<string>();
 
-maybeName.Do(
+maybeName.Tap(
     some: name => SendWelcomeEmail(name),
     none: () => ShowError("Profile not found")  // Executes
 );
@@ -439,12 +439,12 @@ Example 3: Chaining in Pipeline
 
 ```csharp
 GetUserData()
-    .Do(
+    .Tap(
         some: data => AuditAccess(data.UserId),  // Log successful access
         none: () => IncrementMissingDataCounter()  // Track failures
     )
     .Bind(ProcessData)
-    .Do(
+    .Tap(
         some: result => CacheResult(result),
         none: () => ScheduleRetry()
     );
@@ -452,7 +452,7 @@ GetUserData()
 
 **Notes:**
 
-- **Mandatory Handlers:** Both actions must be provided (unlike separate `DoIfSome`/`DoIfNone`)
+- **Mandatory Handlers:** Both actions must be provided (unlike separate `TapIfSome`/`TapIfNone`)
 - **Diagnostic Utility:** Useful for adding observation points in Maybe chains
 - **Null Safety:** The `some` action receives the **non-null** wrapped value
 - **Chain Position:** Works at any point in a processing pipeline
@@ -460,7 +460,7 @@ GetUserData()
 [^ Back To Top](#what-is-maybet-type)
 
 
-## `DoIfSome<TIn>`
+## `TapIfSome<TIn>`
 
 Executes a **synchronous side effect** of `Action<TIn>` only if the `Maybe<TIn>` contains a value. Leaves the original
 `Maybe<TIn>` instance unchanged. **Do not use this for asynchronous side effects.**
@@ -475,18 +475,18 @@ Example:
 
 ```csharp
 Maybe<int> maybeInt = Maybe.Some(10);
-maybeInt.DoIfSome(x => Console.WriteLine(x));  // Output: 10
+maybeInt.TapIfSome(x => Console.WriteLine(x));  // Output: 10
 
 // Chaining example
 Maybe.Some(5)
-    .DoIfSome(x => SaveToDatabase(x))  // Side effect
+    .TapIfSome(x => SaveToDatabase(x))  // Side effect
     .Bind(x => TransformValue(x));     // Continue processing
 ```
 
 [^ Back To Top](#what-is-maybet-type)
 
 
-## `DoIfNone<TIn>`
+## `TapIfNone<TIn>`
 
 Executes a parameterless action **only when** the instance is of type `Maybe<TIn>.IsNone`. Designed for handling missing
 values.
@@ -499,11 +499,11 @@ values.
 
 ```csharp
 Maybe<int> maybeNone = Maybe.None<int>();
-maybeNone.DoIfNone(() => Console.WriteLine("No value."));  // Output: "No value."
+maybeNone.TapIfNone(() => Console.WriteLine("No value."));  // Output: "No value."
 
 // Practical usage
 GetUserInput()
-    .DoIfNone(() => ShowError("Input required"))  // UI feedback
+    .TapIfNone(() => ShowError("Input required"))  // UI feedback
     .Filter(IsValidEmail); // Continue validation
 ```
 
@@ -541,7 +541,7 @@ var dangerous = Maybe.None<int>().ValueOrThrow();
 
 This structure maintains technical precision while emphasizing each method's distinct role:
 
-- **DoIfSome/DoIfNone:** Side-effect management
+- **TapIfSome/TapIfNone:** Side-effect management
 - **ValueOrThrow:** Assertive unwrapping with safety tradeoffs
 - **Reduce:** Unwrapping with fallback options
 
