@@ -413,7 +413,7 @@ Designed for side effects while preserving chain-ability.
 
 - **Non-Intrusive:** Returns original Maybe<TIn> instance for continued processing
 
-- **Side-Effect Focus:** Ideal for logging, notifications, or conditional UI updates
+- **Side Effect Focus:** Ideal for logging, notifications, or conditional UI updates
 
 Example 1: Basic Usage
 
@@ -527,8 +527,8 @@ Unwraps a `Maybe<TIn>` with no **fallback**, throwing an exception if the value 
 
 ```mermaid
 graph LR
-    A[Should this code path ever receive None?] --> |No| B[Use ValueOrThrow]
-    A --> |Yes| C[Use Reduce or pattern matching]
+    A[Should this code path ever receive `Maybe<TIn>.IsNone`?] --> |No| B[Use `ValueOrThrow`]
+    A --> |Yes| C[Use `Reduce`]
 ```
 
 Example:
