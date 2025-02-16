@@ -18,7 +18,7 @@ Here are some advantages of Using `Maybe<T>`:
 
 ### Code examples of Maybe<T>
 
-This is a simple example of how to create the `Maybe<T>` type:
+This is a simple example of how to create the `Maybe<T>` instance:
 
 ```csharp
  // Creating a Maybe with a value
@@ -39,10 +39,12 @@ This is a simple example of how to create the `Maybe<T>` type:
 
 [^ Back To Top](#what-is-maybet-type)
 
-### Extension Methods of `Maybe<T>` with Examples
+# Extension Methods of `Maybe<T>` with Examples
 The value of `Maybe<T>` instance is not accessible directly, therefore extension methods are provided to help interacting with the `Maybe<T>` type. This section provides a brief overview of each extension method available in the `ZeidLab.ToolBox.Options` namespace.
 
-### `ToSome<TIn>()`
+[^ Back To Top](#what-is-maybet-type)
+
+## ToSome
 
 Converts a non-null object to a `Maybe<TIn>` instance in the 'Some' state.
 
@@ -50,7 +52,9 @@ Converts a non-null object to a `Maybe<TIn>` instance in the 'Some' state.
 var maybeInt = 10.ToSome(); // maybeInt is now a Maybe<int> in the 'Some' state.
 ```
 
-### `ToNone<TIn>()`
+[^ Back To Top](#what-is-maybet-type)
+
+## ToNone
 
 Creates a `Maybe<TIn>` instance in the None state, regardless of the input value.
 
@@ -58,16 +62,24 @@ Creates a `Maybe<TIn>` instance in the None state, regardless of the input value
 var maybeInt = ((int?)null).ToNone(); // maybeInt is now a Maybe<int> in the 'None' state.
 ```
 
-### `Bind<TIn, TOut>(this Maybe<TIn> self, Func<TIn, Maybe<TOut>> map)`
+[^ Back To Top](#what-is-maybet-type)
 
-Maps the content of a `Maybe<TIn>` instance to a new `Maybe<TOut>` instance using the provided mapping function. This method is for chaining operations.
+## `Bind<TIn,TOut>`
+
+Transforms the value of a `Maybe<TIn>` into a new `Maybe<TOut>` using the specified mapping function. This method enables chaining operations while automatically propagating the None state. If the original `Maybe<TIn>` is None, it immediately returns `Maybe<TOut>.None` **without invoking the mapping function**, ensuring subsequent operations in the chain are skipped for efficiency.In other words, you need only to focus on the happy path, the other one is already taken care of. 
+
+Key Behavior:
+
+- **Propagates None:** If the input `Maybe<TIn>` is None, the output `Maybe<TOut>` will also be None, and no mapping function will execute.
+- **Chaining Support:** Designed for sequential operations where each step depends on the previous result, and you are absolutely sure your methods will receive a non-null value.
 
 A simple example:
 ```csharp
 Maybe<int> maybeInt = Maybe.Some(5);
-Maybe<string> maybeString = maybeInt.Bind(x => x.ToString().ToSome()); // maybeString is now a Maybe<string> containing "5".
+// maybeString is now a Maybe<string> containing "5".
+Maybe<string> maybeString = maybeInt.Bind(x => x.ToString().ToSome());
 ```
-An example with method chaining and implicit conversion:
+An example with method chaining and implicit conversions:
 ```csharp
 // Initial Maybe value
 Maybe<int> maybeNumber = Maybe.Some(10);
@@ -92,11 +104,20 @@ result.Do(
 	);
 ```
 
+Notes:
+- The mapping function (`Func<TIn, Maybe<TOut>`) determines the next value in the chain.
 
+- Implicit conversions (e.g., from `T` to `Maybe<T>.Some`) simplify returning values in the examples.
 
-### `Map<TIn, TOut>(this Maybe<TIn> self, Func<TIn, TOut> some, Func<TOut> none)`
+[^ Back To Top](#what-is-maybet-type)
 
-Maps the content of a `Maybe<TIn>` instance to a new value using two functions: one for handling the Some case and another for handling the None case.
+## `Map<TIn,TOut>`
+
+Transforms a `Maybe<TIn>` into a value of type `TOut` by executing either the **Some** or **None** handler, depending on the Maybe's state. Both handlers must return the same output type `(TOut)`, enabling conversion of `Maybe<TIn>` to any **none-Maybe** and **none-null** type.
+
+Key Behavior:
+- **Dual Handling:** Requires two functions - one for **Some** state, one for **None** state
+- **Type Conversion:** Converts Maybe<TIn> to any type TOut (strings, booleans, custom objects, etc.)
 
 ```csharp
 var maybeAge = Maybe.Some(25);
@@ -106,101 +127,291 @@ var description = maybeAge.Map(
 ); // Returns "Age is 25"
 ```
 
-### `If<TIn>(this Maybe<TIn> self, Func<TIn, bool> predicate)`
+[^ Back To Top](#what-is-maybet-type)
 
-Ensures that the content of a `Maybe{TIn}` instance satisfies a predicate.
+## `If<TIn>`
+
+Checks whether a `Maybe<TIn>` value both **exists** and **satisfies a condition**. Designed as a terminal operation for validation scenarios.
+
+Key Behavior:
+- **Conditional Check:** Only evaluates the predicate when the `Maybe<TIn>` instance is **Some**
+- **Immediate Failure:** Returns false without predicate evaluation if the `Maybe<TIn>` instance is **None**
+- **Chain Termination:** Cannot be chained further (must be last operation in a sequence)
 
 ```csharp
-Maybe<int> maybeInt = Maybe.Some(10);
-bool result = maybeInt.If(x => x > 5); // result is true.
+Maybe<int> maybeInt1 = Maybe.Some(10);
+bool result1 = maybeInt1.If(x => x > 5); // result1 is true.
+
+Maybe<int> maybeInt2 = Maybe.None<int>();
+bool result2 = maybeInt2.If(x => x > 5); // result2 is false.
+```
+Notes:
+- Think of this as a combination of "has value" and "value meets requirement"
+- For pure **existence checks**, without conditions, use `Maybe<TIn>.IsSome` instead
+ 
+[^ Back To Top](#what-is-maybet-type)
+
+### Where
+
+whenever there is an instance of `IEnumerable<Maybe<TIn>>` you can use this method. Filters a collection of `Maybe<TIn>` values to include only `Maybe<TIn>.IsSome` instances that satisfy a **specified condition**. Automatically excludes `Maybe<TIn>.IsNone` values and applies the **predicate** to the unwrapped `Maybe<TIn>.IsSome` values.
+
+Key Behavior:
+- **None Exclusion:** All `Maybe<TIn>.IsNone` entries are omitted from results
+
+- **Predicate Filtering:** Only `Maybe<TIn>.IsSome` values matching the condition are retained
+
+- **LINQ-like Syntax:** Designed for parity with standard collection filtering patterns
+
+```csharp
+var maybeList = new List<Maybe<int>> 
+{
+    Maybe.Some(5),
+    Maybe.None<int>(),
+    Maybe.Some(10)
+};
+// filtered contains only Maybe.Some(10).
+var filtered = maybeList.Where(x => x > 5); 
 ```
 
-### `Where<TIn>(this IEnumerable<Maybe<TIn>> self, Func<TIn, bool> predicate)`
+Notes:
+- Think of this as combination filter that:
+  1. Removes `Maybe<TIn>.IsNone` values
+  2. Applies your condition to remaining `Maybe<TIn>.IsSome` values
 
-Filters a sequence of Maybe instances based on a predicate applied to their content.
+- Returns `IEnumerable<Maybe<TIn>>` containing only qualifying `Maybe<TIn>.IsSome` instances
+
+### `Filter<TIn>`
+
+Applies a condition to a **single** `Maybe<TIn>` instance. Returns the original `Maybe<TIn>.IsSome` instance if it satisfies the predicate, otherwise returns `Maybe<TIn>.IsNone`.
+
+Key Behavior:
+- **Single-Value Operation:** Works on individual `Maybe<TIn>` instances
+
+- **State Transition:** Converts `Maybe<TIn>.IsSome` → `Maybe<TIn>.IsNone` if condition fails
+
+- **No Unwrapping:** Maintains `Maybe<TIn>` type throughout
 
 ```csharp
-var maybeList = new List<Maybe<int>> { Maybe.Some(5), Maybe.None<int>(), Maybe.Some(10) };
-var filtered = maybeList.Where(x => x > 5); // filtered contains only Maybe.Some(10).
+var maybe1 = Maybe.Some(42);
+var maybe2 = Maybe.Some(10);
+// Returns Maybe.Some(42)
+var filtered1 = maybe1.Filter(value => value > 10); 
+// Returns Maybe.None<int>()
+var filtered1 = maybe1.Filter(value => value > 10); 
 ```
 
-### `Filter<TIn>(this Maybe<TIn> self, Func<TIn, bool> predicate)`
+### Filter vs. Where :
+| Feature	         | Filter                            | 	Where                         |
+|------------------|-----------------------------------|--------------------------------|
+| Operates On	     | Single `Maybe<TIn>`               | 	`IEnumerable<Maybe<TIn>>`     |
+| Return Type      | 	`Maybe<TIn>`	                    | `IEnumerable<Maybe<TIn>>`      |
+| None Handling    | 	Converts Some → None	            | Removes None entries           |
+| Typical Use Case | 	Conditionally invalidate a value | 	Filter collections of Maybe's |
 
-Filters the Maybe instance based on a predicate applied to its content.
 
-```csharp
-var maybe = Maybe.Some(42);
-var filtered = maybe.Filter(value => value > 0); // Returns Maybe.Some(42)
+## `Flatten<TIn>`
+Converts a sequence of `Maybe<TIn>` values into an `IEnumerable<TIn>`, handling `Maybe<TIn>.IsNone` cases through three strategies as three overloads.
+
+Key Characteristics:
+- **Type Conversion:** Always returns `IEnumerable<TIn>` (never contains `Maybe<TIn>` instances)
+
+- **Null Safety:** Handles all `Maybe<TIn>.IsNone` cases explicitly through exclusion or substitution
+
+- **Lazy Evaluation:** All versions preserve LINQ-like deferred execution
+
+**Choosing an Overload:**
+
+```mermaid
+graph TD
+    A[Need to handle Nones?] --> |No| B[Use Overload 1]
+    A --> |Yes| C{Substitution Type?}
+    C --> |Fixed Value| D[Use Overload 2]
+    C --> |Dynamic Value| E[Use Overload 3]
 ```
 
-### `Flatten<TIn>(this IEnumerable<Maybe<TIn>> self)`
-
-Converts a sequence of Maybe instances to an IEnumerable of their content, excluding None instances.
-
+**Overload 1:** Basic Flattening (Excludes `Maybe<TIn>.IsNone`)
 ```csharp
-var maybeList = new List<Maybe<int>> { Maybe.Some(1), Maybe.<int>None(), Maybe.Some(3) };
+IEnumerable<TIn> Flatten<TIn>(this IEnumerable<Maybe<TIn>> self)
+```
+ - **Behavior:** Returns only the values from `Maybe<TIn>.IsSome` instances, excluding all `Maybe<TIn>.IsNone` entries
+
+ - **Use Case:** When you want to discard missing values entirely.
+
+Example:
+```csharp
+var maybeList = new List<Maybe<int>> 
+{
+    Maybe.Some(1),
+    Maybe.<int>None(),
+    Maybe.Some(3)
+};
 var result = maybeList.Flatten(); // Output: [1, 3]
 ```
-
-### `Flatten<TIn>(this IEnumerable<Maybe<TIn>> self, TIn substitute)`
-
-Converts a sequence of `Maybe{TIn}` instances to an `IEnumerable{TIn}` of their content, replacing `Maybe{TIn}.IsNone` instances with a specified substitute value.
-
+**Overload 2:** Static Substitute Value
 ```csharp
-var maybeList = new List<Maybe<int>> { Maybe.Some(1), Maybe.None<int>(), Maybe.Some(3) };
+IEnumerable<TIn> Flatten<TIn>(this IEnumerable<Maybe<TIn>> self, TIn substitute)
+```
+- **Behavior:** Replaces `Maybe<TIn>.IsNone` entries with a specified default value
+
+- **Use Case:** When missing values should be represented with a known constant
+
+Example:
+```csharp
+var maybeList = new List<Maybe<int>> 
+{
+    Maybe.Some(1),
+    Maybe.None<int>(), 
+    Maybe.Some(3)
+};
 var result = maybeList.Flatten(0); // Output: [1, 0, 3]
 ```
 
-### `Flatten<TIn>(this IEnumerable<Maybe<TIn>> self, Func<TIn> substitute)`
-
-Converts a sequence of `Maybe{TIn}` instances to an `IEnumerable{TIn}` of their content, using a substitute function for `Maybe{TIn}.IsNone` instances.
-
+**Overload 3:** Dynamic Substitute Generator
 ```csharp
-var maybeList = new List<Maybe<int>> { Maybe.Some(1), Maybe.None<int>(), Maybe.Some(3) };
+IEnumerable<TIn> Flatten<TIn>(this IEnumerable<Maybe<TIn>> self, Func<TIn> substitute)
+```
+- **Behavior:** Uses a function to generate substitutes for `Maybe<TIn>.IsNone` entries
+
+- **Use Case:** When replacement values need dynamic computation (e.g., time-sensitive values)
+
+Example:
+```csharp
+var maybeList = new List<Maybe<int>> 
+{
+    Maybe.Some(1),
+    Maybe.None<int>(),
+    Maybe.Some(3)
+};
 var result = maybeList.Flatten(() => 0); // Output: [1, 0, 3]
 ```
 
-### `Reduce<TIn>(this Maybe<TIn> self, TIn substitute)`
+## `Reduce<TIn>`
 
-Reduces the content of a `Maybe{TIn}` instance to a single value using the provided default value.
+Unwraps a `Maybe<TIn>` instance to a concrete value, providing fallback strategies for `Maybe<TIn>.IsNone` cases. This method always returns a `TIn` (never a `Maybe<TIn>`), ensuring you get either the contained **value** or an explicit **default**. This method has two overloads.
+
+**Key Characteristics:**
+- **Final Unwrapping:** Converts `Maybe<TIn>` → `TIn` (removes `Maybe<TIn>` wrapper)
+
+- **Null Safety:** Guarantees a `non-nullable` return (assuming substitute isn't `null`)
+
+- **Cost Control:** Substitute method is never invoked if `Maybe<TIn>.IsSome`
+
+**When to Use Which:**
+
+| Scenario                                        | 	Choose Overload |
+|-------------------------------------------------|------------------|
+| Simple constant default (e.g., 0, string.Empty) | 	1st (Value)     |
+| Default requires calculation (e.g., new GUID)   | 	2nd (Factory)   |
+| Avoid creating unused default objects           | 	2nd (Factory)   |
+
+**Overload 1:** Static Fallback Value
+```csharp
+TIn Reduce<TIn>(this Maybe<TIn> self, TIn substitute)
+```
+- **Behavior:** Returns the contained value for `Maybe<TIn>.IsSome`, or the provided substitute for `Maybe<TIn>.IsNone`
+
+- **Use Case:** When you have a predetermined **default value** (e.g., 0, string.Empty)
+
+Example:
 
 ```csharp
 Maybe<int> maybeInt = Maybe.Some(10);
-int result = maybeInt.Reduce(0); // result is 10.
+int result = maybeInt.Reduce(0);  // Returns 10 
+
+Maybe<int> maybeNone = Maybe.None<int>();
+int noneResult = maybeNone.Reduce(-1);  // Returns -1
 ```
 
-### `Reduce<TIn>(this Maybe<TIn> self, Func<TIn> substitute)`
+**Overload 2:** Dynamic Fallback Generator
+```csharp
+TIn Reduce<TIn>(this Maybe<TIn> self, Func<TIn> substitute)
+```
+- **Behavior:** Returns the contained value for `Maybe<TIn>.IsSome` instances, or invokes **the substitute function** for `Maybe<TIn>.IsNone` instances
 
-Reduces the content of a `Maybe{TIn}` instance to a single value using the provided function.
+- **Use Case:** When the default value requires computation
+
+Example:
 
 ```csharp
-Maybe<int> maybeInt = Maybe.None<int>();
-int result = maybeInt.Reduce(() => 0); // result is 0.
+Maybe<int> maybeNone = Maybe.None<int>();
+int result = maybeNone.Reduce(() => DateTime.Now.Second);  // returns current second
 ```
+This unified approach provides consistent unwrapping behavior while offering both eager and lazy fallback strategies.
 
-### `DoIfSome<TIn>(this Maybe<TIn> self, Action<TIn> action)`
+## `DoIfSome<TIn>`
 
-Applies the provided action to the content of the `Maybe{TIn}` instance if it is `Maybe{TIn}.IsSome`.
+Executes a **synchronous side effect** of `Action<TIn>` only if the `Maybe<TIn>` contains a value. Leaves the original `Maybe<TIn>` instance unchanged. **Do not use this for asynchronous side effects.**
+
+**Key Behavior:**
+- **Conditional Execution:** Action runs if it is an instance of `Maybe<TIn>.IsSome`
+
+- **No Value Return:** Purely for **synchronous side effects** (synchronous logging,synchronous updates)
+
+- **Chain-Friendly:** Returns original `Maybe<TIn>` for continued processing
+
+Example:
 
 ```csharp
 Maybe<int> maybeInt = Maybe.Some(10);
-maybeInt.DoIfSome(x => Console.WriteLine(x)); // Prints 10 to the console.
+maybeInt.DoIfSome(x => Console.WriteLine(x));  // Output: 10
+
+// Chaining example
+Maybe.Some(5)
+    .DoIfSome(x => SaveToDatabase(x))  // Side effect
+    .Bind(x => TransformValue(x));     // Continue processing
 ```
 
-### `DoIfNone<TIn>(this Maybe<TIn> self, Action action)`
+## `DoIfNone<TIn>`
+Executes a parameterless action **only when** the instance is of type `Maybe<TIn>.IsNone`.  Designed for handling missing values.
 
-Executes the provided action if the `Maybe{TIn}` instance is `Maybe{TIn}.IsNone`.
+**Key Behavior:**
+- **Absence Handler:** Executes the provided action if the `Maybe<TIn>` instance is `Maybe<TIn>.IsNone`.
+
+- **No Context Access:** Action doesn't receive any value parameter.
+
+- **Chain Position:** Typically used mid-chain to handle failures. 
 
 ```csharp
-Maybe<int> maybeInt = Maybe.None<int>();
-maybeInt.DoIfNone(() => Console.WriteLine("No value.")); // Prints "No value." to the console.
+Maybe<int> maybeNone = Maybe.None<int>();
+maybeNone.DoIfNone(() => Console.WriteLine("No value."));  // Output: "No value."
+
+// Practical usage
+GetUserInput()
+    .DoIfNone(() => ShowError("Input required"))  // UI feedback
+    .Filter(IsValidEmail); // Continue validation
 ```
 
-### `ValueOrThrow<TIn>(this Maybe<TIn> self)`
+## `ValueOrThrow<TIn>`
+Unwraps a `Maybe<TIn>` with no **fallback**, throwing an exception if the value is missing. Use cautiously.
 
-Returns the value of the `Maybe{TIn}` instance if it is `Maybe{TIn}.IsSome`, otherwise throws an `InvalidOperationException`.
+**Key Behavior:**
+- **Assumed Presence:** Throws `InvalidOperationException` on `Maybe<TIn>.IsNone`.
+
+- **Last-Resort Unwrap:** Prefer `Reduce()` for safer alternatives.
+
+- **Diagnostic Aid:** Useful in contexts where `Maybe<TIn>.IsNone` indicates a code bug.
+
+**When to Use:**
+
+```mermaid
+graph LR
+    A[Should this code path ever receive None?] --> |No| B[Use ValueOrThrow]
+    A --> |Yes| C[Use Reduce or pattern matching]
+```
+Example:
 
 ```csharp
 Maybe<int> maybeInt = Maybe.Some(10);
-int value = maybeInt.ValueOrThrow(); // value is 10.
+int value = maybeInt.ValueOrThrow();  // Returns 10
+
+// Risky usage - avoid without explicit checks
+var dangerous = Maybe.None<int>().ValueOrThrow();  
+// Throws InvalidOperationException
 ```
+
+This structure maintains technical precision while emphasizing each method's distinct role:
+
+- **DoIfSome/DoIfNone:** Side-effect management
+
+- **ValueOrThrow:** Assertive unwrapping with safety tradeoffs
+- **Reduce:** Unwrapping with fallback options
