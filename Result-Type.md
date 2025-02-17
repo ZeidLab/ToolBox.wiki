@@ -16,12 +16,24 @@ functional programming principles.
 6. **Seamless Interop**: Implicit conversions from values (`TValue`), errors (`ResultError`), and exceptions.
 7. **Extension Methods**: Simplified workflows with methods like `Map`, `Bind`, and `Match`.
 
-## Usage
+## Public API Reference
 
-### Basic Success/Failure creation
+ The `Result<TValue>.Value` and `Result<TValue>.Error` properties are only available through extension methods as public access to those properties violates the Railway-oriented programming (ROP) principles and the purpose of this library. The `Result<TValue>` struct provides the following public properties:
+
+| Property    | Type   | Description                                                        |
+|-------------|--------|--------------------------------------------------------------------|
+| `IsSuccess` | `bool` | Indicates if the operation succeeded (`true` = success)            |
+| `IsFailure` | `bool` | Indicates if the operation failed (`true` = failure)               |
+| `IsDefault` | `bool` | True if success value is default for`TValue` (e.g., `0` for `int`) |
+
+## Usage
+Following examples are based on the `Result` static class and `Result<TValue>` record struct basic use cases. There are extensive extension methods available for `Result<TValue>` is explained in other pages.
+
+**Examples:** Basic Success/Failure creation
 
 ```csharp
 // Successful result
+// Throws `ArgumentNullException` if value is null
 Result<int> successResult = Result.Success(42);
 Console.WriteLine(successResult.IsSuccess); // true
 
@@ -29,19 +41,35 @@ Console.WriteLine(successResult.IsSuccess); // true
 Result<int> failureResult = Result.Failure<int>("Operation failed");
 Console.WriteLine(failureResult.IsFailure); // true
 
-// Implicit conversions
-Result<int> implicitSuccess = 100; // Auto-converted to success
-Result<int> implicitFailure = new InvalidOperationException("Error"); // Auto-converted to failure
+// Failure result from exception
+Result<int> exResult = Result.FromException<int>(new Exception("Error"));
+Console.WriteLine(exResult.IsFailure); // true
+
 ```
 
-### Error Handling
+**Examples:** Implicit Operators
+
+```csharp
+// From value
+// Throws `ArgumentNullException` if value is null
+Result<int> result = 42; 
+
+// From error
+Result<int> result = ResultError.New("Error");
+
+// From exception
+Result<int> result = new InvalidOperationException();
+```
+
+**Examples:** Error Handling
 
 ```csharp
 public Result<int> Divide(int numerator, int denominator)
 {
     if (denominator == 0)
         return Result.Failure<int>("Division by zero");
-  
+  // implicit conversion to Result<int>
+  // Throws `ArgumentNullException` if value is null
     return numerator / denominator;
 }
 
@@ -52,63 +80,4 @@ result.Match(
     success: value => Console.WriteLine($"Got value: {value}"), // Skiped
     failure: error => Console.WriteLine($"Error: {error.Message}") // Executed
      ); // Prints: "Error: Division by zero"
-```
-
-## Public API Reference
-
-### `Result<TValue>` Record Struct
-
-#### Properties
-
-| Property    | Type   | Description                                                        |
-|-------------|--------|--------------------------------------------------------------------|
-| `IsSuccess` | `bool` | Indicates if the operation succeeded (`true` = success)            |
-| `IsFailure` | `bool` | Indicates if the operation failed (`true` = failure)               |
-| `IsDefault` | `bool` | True if success value is default for`TValue` (e.g., `0` for `int`) |
-
-#### Implicit Operators
-
-```csharp
-// From value
-Result<int> result = 42; 
-
-// From error
-Result<int> result = ResultError.New("Error");
-
-// From exception
-Result<int> result = new InvalidOperationException();
-```
-
-### Result Static Class
-
-#### Factory Methods
-
-`Success<TValue>()`
-
-```csharp
-Result<int> success = Result.Success(42);
-```
-
-* **Parameters**:
-    * `value`: Non-null success value
-* **Throws**: `ArgumentNullException` if value is null
-
-**Failure**<TValue>**(ResultError resultError)**
-
-```csharp
-Result<int> failure = Result.Failure<int>("Error message");
-```
-
-* **Parameters**:
-    * `resultError`: Error details (implicitly converted from string)
-
-**FromException**<TValue>**(Exception error)**
-
-```csharp
-Result<int> exResult = Result.FromException<int>(new Exception("Error"));
-```
-
-* **Parameters**:
-    * `error`: Exception to convert to result error
-
 ```

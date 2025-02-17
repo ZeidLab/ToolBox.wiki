@@ -244,10 +244,10 @@ var filtered1 = maybe1.Filter(value => value > 10);
 
 
 | Feature          | Filter                           | Where                         |
-| ---------------- | -------------------------------- | ----------------------------- |
+|------------------|----------------------------------|-------------------------------|
 | Operates On      | Single`Maybe<TIn>`               | `IEnumerable<Maybe<TIn>>`     |
 | Return Type      | `Maybe<TIn>`                     | `IEnumerable<Maybe<TIn>>`     |
-| None Handling    | Converts Some → None            | Removes None entries          |
+| None Handling    | Converts Some → None             | Removes None entries          |
 | Typical Use Case | Conditionally invalidate a value | Filter collections of Maybe's |
 
 [^ Back To Top](#what-is-maybet-type)
@@ -356,7 +356,7 @@ method always returns a `TIn` (never a `Maybe<TIn>`), ensuring you get either th
 
 
 | Scenario                                        | Choose Overload |
-| ----------------------------------------------- | --------------- |
+|-------------------------------------------------|-----------------|
 | Simple constant default (e.g., 0, string.Empty) | 1st (Value)     |
 | Default requires calculation (e.g., new GUID)   | 2nd (Factory)   |
 | Avoid creating unused default objects           | 2nd (Factory)   |
