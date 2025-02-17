@@ -1,10 +1,10 @@
-# What is `Maybe<T>` Type?
+# Overview
 
 The concepts such as - the "Optional Nomad"  and using `Option<T>` or `Maybe<T>` instead of primitive nullable types
 like `int?` - are rooted in functional programming paradigms and best practices for writing robust, maintainable code,
 and It represents the presence or absence of a value explicitly, avoiding the pitfalls of `null`.
 
-# Why Use `Maybe<T>` Instead of Nullable?
+## Why Use `Maybe<T>` Instead of Nullable?
 
 Here are some disadvantages of Using Nullable:
 
@@ -22,7 +22,7 @@ Here are some advantages of Using `Maybe<T>`:
 - **Type Safety:** Ensures compile-time handling of absent values, reducing runtime errors.
 - **Functional Composition:** Supports operations like `Map` and `Bind`, enabling chaining without `null` concerns.
 
-### Code examples of Maybe<T>
+## Code examples of Maybe<T>
 
 This is a simple example of how to create the `Maybe<T>` instance:
 
@@ -43,8 +43,7 @@ This is a simple example of how to create the `Maybe<T>` instance:
  Console.WriteLine(noneValue.IsNone); // Output: true
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 # Extension Methods of `Maybe<T>` with Examples
 
@@ -52,30 +51,27 @@ The value of `Maybe<T>` instance is not accessible directly, therefore extension
 interacting with the `Maybe<T>` type. This section provides a brief overview of each extension method available in the
 `ZeidLab.ToolBox.Options` namespace.
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## ToSome
 
 Converts a non-null object to a `Maybe<TIn>` instance in the 'Some' state.
 
 ```csharp
-var maybeInt = 10.ToSome(); // maybeInt is now a Maybe<int> in the 'Some' state.
+var maybeInt = 10.ToSome(); // maybeInt is now a Maybe<int> with the 'Some' state.
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## ToNone
 
 Creates a `Maybe<TIn>` instance in the None state, regardless of the input value.
 
 ```csharp
-var maybeInt = ((int?)null).ToNone(); // maybeInt is now a Maybe<int> in the 'None' state.
+var maybeInt = ((int?)null).ToNone(); // maybeInt is now a Maybe<int> with the 'None' state.
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `Bind<TIn,TOut>`
 
@@ -131,8 +127,7 @@ Notes:
 - The mapping function (`Func<TIn, Maybe<TOut>`) determines the next value in the chain.
 - Implicit conversions (e.g., from `T` to `Maybe<T>.Some`) simplify returning values in the examples.
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `Map<TIn,TOut>`
 
@@ -153,8 +148,7 @@ var description = maybeAge.Map(
 ); // Returns "Age is 25"
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `If<TIn>`
 
@@ -180,8 +174,7 @@ Notes:
 - Think of this as a combination of "has value" and "value meets requirement"
 - For pure **existence checks**, without conditions, use `Maybe<TIn>.IsSome` instead
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## Where
 
@@ -214,8 +207,7 @@ Notes:
   2. Applies your condition to remaining `Maybe<TIn>.IsSome` values
 - Returns `IEnumerable<Maybe<TIn>>` containing only qualifying `Maybe<TIn>.IsSome` instances
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `Filter<TIn>`
 
@@ -237,21 +229,19 @@ var filtered1 = maybe1.Filter(value => value > 10);
 var filtered1 = maybe1.Filter(value => value > 10); 
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## Filter vs. Where
 
 
 | Feature          | Filter                           | Where                         |
-|------------------|----------------------------------|-------------------------------|
+| ---------------- | -------------------------------- | ----------------------------- |
 | Operates On      | Single`Maybe<TIn>`               | `IEnumerable<Maybe<TIn>>`     |
 | Return Type      | `Maybe<TIn>`                     | `IEnumerable<Maybe<TIn>>`     |
-| None Handling    | Converts Some → None             | Removes None entries          |
+| None Handling    | Converts Some → None            | Removes None entries          |
 | Typical Use Case | Conditionally invalidate a value | Filter collections of Maybe's |
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `Flatten<TIn>`
 
@@ -337,8 +327,7 @@ var maybeList = new List<Maybe<int>>
 var result = maybeList.Flatten(() => 0); // Output: [1, 0, 3]
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `Reduce<TIn>`
 
@@ -356,7 +345,7 @@ method always returns a `TIn` (never a `Maybe<TIn>`), ensuring you get either th
 
 
 | Scenario                                        | Choose Overload |
-|-------------------------------------------------|-----------------|
+| ----------------------------------------------- | --------------- |
 | Simple constant default (e.g., 0, string.Empty) | 1st (Value)     |
 | Default requires calculation (e.g., new GUID)   | 2nd (Factory)   |
 | Avoid creating unused default objects           | 2nd (Factory)   |
@@ -399,8 +388,7 @@ int result = maybeNone.Reduce(() => DateTime.Now.Second);  // returns current se
 
 This unified approach provides consistent unwrapping behavior while offering both eager and lazy fallback strategies.
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `Tap<TIn>`
 
@@ -457,8 +445,7 @@ GetUserData()
 - **Null Safety:** The `some` action receives the **non-null** wrapped value
 - **Chain Position:** Works at any point in a processing pipeline
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `TapIfSome<TIn>`
 
@@ -483,8 +470,7 @@ Maybe.Some(5)
     .Bind(x => TransformValue(x));     // Continue processing
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `TapIfNone<TIn>`
 
@@ -507,8 +493,7 @@ GetUserInput()
     .Filter(IsValidEmail); // Continue validation
 ```
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)
 
 ## `ValueOrThrow<TIn>`
 
@@ -545,5 +530,4 @@ This structure maintains technical precision while emphasizing each method's dis
 - **ValueOrThrow:** Assertive unwrapping with safety tradeoffs
 - **Reduce:** Unwrapping with fallback options
 
-[^ Back To Top](#what-is-maybet-type)
-
+[^ Back To Top](#overview)

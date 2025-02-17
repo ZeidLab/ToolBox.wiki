@@ -26,6 +26,8 @@ functional programming principles.
 | `IsFailure` | `bool` | Indicates if the operation failed (`true` = failure)               |
 | `IsDefault` | `bool` | True if success value is default for`TValue` (e.g., `0` for `int`) |
 
+[^ Back To Top](#overview)
+
 ## Usage
 Following examples are based on the `Result` static class and `Result<TValue>` record struct basic use cases. There are extensive extension methods available for `Result<TValue>` is explained in other pages.
 
@@ -81,3 +83,5 @@ result.Match(
     failure: error => Console.WriteLine($"Error: {error.Message}") // Executed
      ); // Prints: "Error: Division by zero"
 ```
+
+[^ Back To Top](#overview)
