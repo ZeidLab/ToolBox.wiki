@@ -107,7 +107,7 @@ asyncResult.Match(
 
 Keep in mind that these delegates **are not going to be executed on their own**. The extension methods use `.Try()`/`.TryAsync()` to execute the delegates behind the scenes. So If you want to just get the result of an operation, you need to use `Try()`/`TryAsync()` as well.
 
-#### `Try<TIn>()`
+#### Try
 
 **Example:** Safely executes a synchronous operation and captures exceptions.
 
@@ -119,7 +119,7 @@ Result<int> result = divideByZero.Try();
 Console.WriteLine(result.IsFailure); // True
 ```
 
-#### `TryAsync<TIn>()`
+#### TryAsync
 
 **Example:** Safely executes an asynchronous operation and captures exceptions.
 
@@ -136,7 +136,7 @@ if (result.IsFailure)
     Console.WriteLine("Failed to fetch data");
 ```
 
-#### `ToAsync<TIn>()`
+#### ToAsync
 
 **Example:** Converts a synchronous `Try` operation to an asynchronous `TryAsync` operation.
 
