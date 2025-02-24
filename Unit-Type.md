@@ -35,17 +35,6 @@ using ZeidLab.ToolBox.Results;
 
 public class Example
 {
-    public void ExecuteWorkflow()
-    {
-        // Start with a successful operation using Unit
-        Result<Unit> result = Result.Success(Unit.Default);
-
-        // Chain operations using Bind for fluent error handling
-        Result<Unit> workflow = result
-            .Bind(_ => LogMessage("First step completed"))
-            .Bind(_ => ValidateConfiguration());
-    }
-
     private Result<Unit> LogMessage(string message) 
     {
         // Logging logic here...
@@ -57,6 +46,17 @@ public class Example
         // Configuration validation logic...
         return Result.Success(Unit.Default);
     }
+    public void ExecuteWorkflow()
+    {
+        // Start with a successful operation using Unit
+        Result<Unit> result = Result.Success(Unit.Default);
+
+        // Chain operations using Bind for fluent error handling
+        Result<Unit> workflow = result
+            .Bind(_ => LogMessage("First step completed"))
+            .Bind(_ => ValidateConfiguration());
+    }
+
 }
 ```
 
