@@ -252,64 +252,7 @@ var result = maybeList.Flatten(() => 0); // Output: [1, 0, 3]
 
 [^ Back To Top](#overview)
 
-## Tap
-
-Executes specific actions based on whether a `Maybe<TIn>` is an instance of `Maybe<TIn>.IsSome` or `Maybe<TIn>.IsNone` .
-Designed for side effects while preserving chain-ability.
-
-**Key Behavior:**
-
-- **Dual Path Handling:** Requires both some and none action parameters
-- **Non-Intrusive:** Returns original Maybe<TIn> instance for continued processing
-- **Side Effect Focus:** Ideal for logging, notifications, or conditional UI updates
-
-Example 1: Basic Usage
-
-```csharp
-Maybe<int> maybeValue = Maybe.Some(42);
-
-maybeValue.Tap(
-    some: value => Console.WriteLine($"Value received: {value}"),  // Executes
-    none: () => Console.WriteLine("No value available")           // Skips
-); // Output: "Value received: 42"
-```
-
-Example 2: None Case Handling
-
-```csharp
-Maybe<string> maybeName = Maybe.None<string>();
-
-maybeName.Tap(
-    some: name => SendWelcomeEmail(name),
-    none: () => ShowError("Profile not found")  // Executes
-);
-```
-
-Example 3: Chaining in Pipeline
-
-```csharp
-GetUserData()
-    .Tap(
-        some: data => AuditAccess(data.UserId),  // Log successful access
-        none: () => IncrementMissingDataCounter()  // Track failures
-    )
-    .Bind(ProcessData)
-    .Tap(
-        some: result => CacheResult(result),
-        none: () => ScheduleRetry()
-    );
-```
-
-**Notes:**
-
-- **Mandatory Handlers:** Both actions must be provided (unlike separate `TapIfSome`/`TapIfNone`)
-- **Diagnostic Utility:** Useful for adding observation points in Maybe chains
-- **Null Safety:** The `some` action receives the **non-null** wrapped value
-- **Chain Position:** Works at any point in a processing pipeline
-
-[^ Back To Top](#overview)
-
-## TapIfSome
+## TapIfSome / TapIfSomeAsync
 
 Executes a **synchronous side effect** of `Action<TIn>` only if the `Maybe<TIn>` contains a value. Leaves the original
 `Maybe<TIn>` instance unchanged. **Do not use this for asynchronous side effects.**
@@ -334,7 +277,7 @@ Maybe.Some(5)
 
 [^ Back To Top](#overview)
 
-## TapIfNone
+## TapIfNone / TapIfNoneAsync
 
 Executes a parameterless action **only when** the instance is of type `Maybe<TIn>.IsNone`. Designed for handling missing
 values.
