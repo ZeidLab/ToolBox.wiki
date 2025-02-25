@@ -10,7 +10,7 @@ software performance by eliminating null reference issues. This design enhances 
 * **Enhanced Performance**: Eliminates unnecessary null checks and simplifies error-handling logic.
 * **Versatility**: Seamlessly supports both synchronous and asynchronous workflows with flexible default value strategies.
 
-## `Reduce`/`ReduceAsync`
+## Reduce / ReduceAsync
 
 `Reduce<TIn>` and `ReduceAsync<TIn>` simplify extracting a value from a `Maybe<TIn>` monad by returning its contained value when available (`IsSome`) or a specified default (or computed substitute) when absent(`IsNone`). `Reduce<TIn>` works **synchronously**, while `ReduceAsync<TIn>` integrates with **async workflows**, eliminating explicit null checks and streamlining error handling in railway-oriented programming. This method is the last member in the chain of
 extension methods.
@@ -50,7 +50,7 @@ This unified approach provides consistent unwrapping behavior while offering bot
 
 [^ Back To Top](#overview)
 
-## `Bind`/`BindAsync`
+## Bind / BindAsync
 
 Transforms the value of a `Maybe<TIn>` into a new `Maybe<TOut>` using the specified mapping function. This method enables chaining operations while automatically propagating the None state. If the original `Maybe<TIn>` is None, it immediately returns `Maybe<TOut>.None` **without invoking the mapping function**, ensuring subsequent operations in the chain are skipped for efficiency.In other words, you need only to focus on the happy path, the other one is already taken care of.
 
@@ -121,7 +121,7 @@ Notes:
 
 [^ Back To Top](#overview)
 
-## `Match`/`MatchAsync`
+## Match / MatchAsync
 
 The `Match` and `MatchAsync` methods provide a streamlined way to handle the presence or absence of a value within a `Maybe<TIn>` instance. In essence, `Match` allows you to execute one function if a valid value exists (the "some" branch) or another function if it does not (the "none" branch), thereby reducing explicit null checks and consolidating error handling into a single, clear control flow. Meanwhile, `MatchAsync` extends this concept into the asynchronous realm, enabling you to perform asynchronous operations based on whether the value is present or absent, which is particularly useful for integrating with modern, async-based workflows. Both methods embody the principles of Railway-Oriented Programming by providing a consistent and expressive way to manage success and failure scenarios.
 
@@ -193,5 +193,26 @@ Console.WriteLine(result);
 [^ Back To Top](#overview)
 
 
-## `TapIfSome`/`TapIfNone`
+## TapIfSome / TapIfSomeAsync
 
+`TapIfSome` and `TapIfSomeAsync` serve as a fluent interface to inject side effects into monadic pipelines without interrupting the data flow. Functions perform side effects only when the value is present (`IsSome`) , returning the original monad to allow fluent chaining. This style minimizes conditional logic and clearly separates the “happy path” from error handling. By reducing repetitive null-check code and promoting a declarative style, the extensions can lead to clearer, more maintainable, and potentially more performant applications in large projects.
+
+The below table summarizes the types and parameters of each method overload and their respective applicability.
+
+| Member Name           | Applicable Type    | Parameter type   | Return Type        |
+|-----------------------|--------------------|------------------|--------------------|
+| `TapIfSome<TIn>`      | `Maybe<TIn>`       | `Action<TIn>`    | `Maybe<TIn>`       |
+| `TapIfSomeAsync<TIn>` | `Maybe<TIn>`       | `Func<TIn,Task>` | `Task<Maybe<TIn>>` |
+| `TapIfSomeAsync<TIn>` | `Task<Maybe<TIn>>` | `Func<TIn,Task>` | `Task<Maybe<TIn>>` |
+
+## TapIfNone / TapIfNoneAsync
+
+`TapIfNone` and `TapIfNoneAsync` serve as a fluent interface to inject side effects into monadic pipelines without interrupting the data flow. Functions perform side effects only when the value is not present (`IsNone`) , returning the original monad to allow fluent chaining. This style minimizes conditional logic and clearly separates the “happy path” from error handling. By reducing repetitive null-check code and promoting a declarative style, the extensions can lead to clearer, more maintainable, and potentially more performant applications in large projects.
+
+The below table summarizes the types and parameters of each method overload and their respective applicability.
+
+| Member Name           | Applicable Type    | Parameter type | Return Type        |
+|-----------------------|--------------------|----------------|--------------------|
+| `TapIfNone<TIn>`      | `Maybe<TIn>`       | `Action`       | `Maybe<TIn>`       |
+| `TapIfNoneAsync<TIn>` | `Maybe<TIn>`       | `Func<Task>`   | `Task<Maybe<TIn>>` |
+| `TapIfNoneAsync<TIn>` | `Task<Maybe<TIn>>` | `Func<Task>`   | `Task<Maybe<TIn>>` |
